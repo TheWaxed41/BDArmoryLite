@@ -24,7 +24,11 @@ NKDR = os.path.join(SRC, 'NKDR')
 BDAX_SRC = sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(ROOT), 'BDArmory-Extended-1.5.3')
 BDAX = os.path.join(BDAX_SRC, 'BDArmoryExtended')
 BDAX_DIRS = ['Parts', 'Defs', 'Localization', 'Patches']
-BDAX_EXCLUDE = ['Patches/VABOrganiser.cfg']  # BDArmory Extended's own VAB Organizer groups; BDArmory Lite writes its own.
+BDAX_EXCLUDE = [
+    'Patches/VABOrganiser.cfg',  # BDArmory Extended's own VAB Organizer groups; BDArmory Lite writes its own.
+    'Parts/CloakingDevice',      # bahaCloakGenerator: Far Future Weaponry's Cloaking Device replaces it (same model).
+    'Parts/Repulsor',            # bdRepulsorGear (X-01 Radial Repulsorlift): Kerbal Foundries has a better one.
+]
 OUT_ROOT = os.path.join(ROOT, 'GameData')
 OUT = os.path.join(OUT_ROOT, 'BDArmoryLite')
 EXTRAS = os.path.join(ROOT, 'Extras')
@@ -214,7 +218,8 @@ def main():
     for d in BDAX_DIRS:
         copy_tree(os.path.join(BDAX, d), os.path.join(OUT, 'BDArmoryExtended', d), d)
     for e in BDAX_EXCLUDE:
-        os.remove(os.path.join(OUT, 'BDArmoryExtended', e))
+        path = os.path.join(OUT, 'BDArmoryExtended', e)
+        shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
     shutil.copy2(os.path.join(BDAX, 'License.txt'), os.path.join(OUT, 'BDArmoryExtended-License.txt'))
     shutil.copy2(os.path.join(BDAX, 'changelog.txt'), os.path.join(OUT, 'BDArmoryExtended', 'changelog.txt'))
     recoloured = sum(recolor.recolor_file(os.path.join(OUT, 'Textures', t + '.png')) > 0 for t in HUD_TEXTURES)

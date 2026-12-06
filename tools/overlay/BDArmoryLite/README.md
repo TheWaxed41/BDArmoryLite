@@ -1,4 +1,4 @@
-# BDArmory Lite 2.2.0
+# BDArmory Lite 2.3.0
 
 A streamlined BDArmory for KSP 1.12.x: guns, missiles, bombs, radar, targeting, countermeasures,
 armour plates and the weapon manager, with the North Kerbin Dynamics Renewed (NKDR) weapons
@@ -25,6 +25,12 @@ don't draw on top of each other (sound and damage are unchanged). This follows V
 Explosion FX's settings: turn its explosions or "replace stock visuals" off, or watch a blast from
 beyond its effect distance, and BDArmory's visuals come back. There is also a toggle under
 Settings > Gameplay.
+
+## New in 2.3.0
+
+- Removed two BDArmory Extended parts: the cloaking device (`bahaCloakGenerator`; Far Future Weaponry's Cloaking Device
+  now uses its model and replaces it) and the X-01 Radial Repulsorlift (`bdRepulsorGear`; Kerbal Foundries has a better
+  one). Craft that use either need them taken off first. The cloaking module itself is still there for other mods.
 
 ## New in 2.2.0
 
@@ -106,9 +112,9 @@ settings, and the Kerbal suit selector (it adds a suit option to every crewed pa
 **Removed:** competitions and tournaments, the vessel switcher/spawner/mover, evolution,
 remote orchestration, scoring, mutators, waypoint courses, asteroid modes, space-friction hacks,
 the AI pilots (pilot, surface, VTOL, orbital) and their parts, Wing Commander, Kerbal Safety,
-self-sealing tanks, the armour/hull customisation menus, the extra toolbar buttons, and the
+self-sealing tanks, the armour/hull customisation menus, the extra toolbar buttons, the
 "Universal Ammo Box (Legacy)" part (a duplicate of the Universal Ammo Box; craft that used it
-need the newer box instead).
+need the newer box instead), and BDArmory Extended's cloaking device and radial repulsorlift.
 
 **Kept:** all weapons (guns, lasers, rockets, missiles, bombs, nukes, EMP), turrets and rails,
 radar/IRST/RWR, targeting pods, ECM and cloaking, flares/chaff/smoke/decoys, armour plates and
