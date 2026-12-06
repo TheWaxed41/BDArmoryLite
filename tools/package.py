@@ -26,7 +26,6 @@ BDAX = os.path.join(BDAX_SRC, 'BDArmoryExtended')
 BDAX_DIRS = ['Parts', 'Defs', 'Localization', 'Patches']
 BDAX_EXCLUDE = [
     'Patches/VABOrganiser.cfg',  # BDArmory Extended's own VAB Organizer groups; BDArmory Lite writes its own.
-    'Parts/CloakingDevice',      # bahaCloakGenerator: Far Future Weaponry's Cloaking Device replaces it (same model).
     'Parts/Repulsor',            # bdRepulsorGear (X-01 Radial Repulsorlift): Kerbal Foundries has a better one.
 ]
 OUT_ROOT = os.path.join(ROOT, 'GameData')

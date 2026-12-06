@@ -74,8 +74,10 @@ To make a release zip:
   mutators, waypoints, space friction), all AI pilots and `IBDAIControl`, Wing Commander, Kerbal
   Safety, self-sealing tanks, the armour editor window, vessel switcher, score and remote
   orchestration windows, RWP settings, developer test code, and 193 dead settings.
-- BDArmory Extended's cloaking device (`bahaCloakGenerator`) and radial repulsorlift (`bdRepulsorGear`) are left out
-  of the package (`BDAX_EXCLUDE` in `tools/package.py`); `ModuleCloakingDevice` and the repulsor code stay.
+- BDArmory Extended's radial repulsorlift (`bdRepulsorGear`) is left out of the package (`BDAX_EXCLUDE` in
+  `tools/package.py`); the repulsor code stays.
+- With Far Future Weaponry installed, `MMPatches/FarFutureWeaponry.cfg` (in `tools/overlay/`) deletes the 25 parts that
+  closely match a Far Future Weaponry part (`!PART[...]:NEEDS[FarFutureWeaponry]:FINAL`).
 - Scoring calls removed from the damage pipeline (bullets, rockets, explosions, nukes, fires).
 - `Weapons/WarheadFuze.cs` (new): Arm (contact fuze) / Detonate (immediate) actions shared by
   `MissileLauncher`, `BDModuleNuke` and `BDExplosivePart`.

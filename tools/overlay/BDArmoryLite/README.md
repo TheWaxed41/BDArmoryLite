@@ -1,4 +1,4 @@
-# BDArmory Lite 2.3.0
+# BDArmory Lite 2.4.0
 
 A streamlined BDArmory for KSP 1.12.x: guns, missiles, bombs, radar, targeting, countermeasures,
 armour plates and the weapon manager, with the North Kerbin Dynamics Renewed (NKDR) weapons
@@ -26,11 +26,14 @@ Explosion FX's settings: turn its explosions or "replace stock visuals" off, or 
 beyond its effect distance, and BDArmory's visuals come back. There is also a toggle under
 Settings > Gameplay.
 
-## New in 2.3.0
+## New in 2.4.0
 
-- Removed two BDArmory Extended parts: the cloaking device (`bahaCloakGenerator`; Far Future Weaponry's Cloaking Device
-  now uses its model and replaces it) and the X-01 Radial Repulsorlift (`bdRepulsorGear`; Kerbal Foundries has a better
-  one). Craft that use either need them taken off first. The cloaking module itself is still there for other mods.
+- Works alongside **Far Future Weaponry**. With it installed, BDArmory Lite leaves out its 25 parts that do the same job
+  as a Far Future Weaponry part: the railguns, torsion cannon, gravity gun, lasers, kinetic bombarder and kill vehicle,
+  long-range cruise missiles and megaton bombs (the list is in `MMPatches/FarFutureWeaponry.cfg`). Without Far Future
+  Weaponry nothing changes. Craft that use those parts won't load while Far Future Weaponry is installed.
+- Removed BDArmory Extended's X-01 Radial Repulsorlift (`bdRepulsorGear`; Kerbal Foundries has a better one). Craft that
+  use it need it taken off first.
 
 ## New in 2.2.0
 
@@ -114,7 +117,7 @@ remote orchestration, scoring, mutators, waypoint courses, asteroid modes, space
 the AI pilots (pilot, surface, VTOL, orbital) and their parts, Wing Commander, Kerbal Safety,
 self-sealing tanks, the armour/hull customisation menus, the extra toolbar buttons, the
 "Universal Ammo Box (Legacy)" part (a duplicate of the Universal Ammo Box; craft that used it
-need the newer box instead), and BDArmory Extended's cloaking device and radial repulsorlift.
+need the newer box instead), and BDArmory Extended's radial repulsorlift.
 
 **Kept:** all weapons (guns, lasers, rockets, missiles, bombs, nukes, EMP), turrets and rails,
 radar/IRST/RWR, targeting pods, ECM and cloaking, flares/chaff/smoke/decoys, armour plates and
