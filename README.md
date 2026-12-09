@@ -60,8 +60,16 @@ draws BDArmory's explosions itself.
 | Folder | Source |
 |---|---|
 | `../BDArmory-1.13.1/` | BDArmory Continued, tag `v1.13.1.0` (https://github.com/BrettRyland/BDArmory); the packager uses `BDArmory/Distribution/GameData/BDArmory` |
-| `../North_Kerbin_Dynamic_Renewed-0.1.1/gameData/` | North Kerbin Dynamics Renewed 0.1.1 download (its `NKDR` folder) |
+| `../North_Kerbin_Dynamic_Renewed-0.1.1/gameData/` | North Kerbin Dynamics Renewed 0.1.1 from SpaceDock (https://spacedock.info/mod/2483), its zip extracted into that folder (the zip holds `gameData/`); the packager uses its `NKDR` folder |
 | `../BDArmory-Extended-1.5.3/` | BDArmory Extended, tag `1.5.3` (https://github.com/BrettRyland/BDArmory-Extended); the packager uses its `BDArmoryExtended` folder |
+
+To get them on another machine, from the folder holding the repository:
+
+```bash
+git clone --depth 1 --branch v1.13.1.0 https://github.com/BrettRyland/BDArmory.git BDArmory-1.13.1
+git clone --depth 1 --branch 1.5.3 https://github.com/BrettRyland/BDArmory-Extended.git BDArmory-Extended-1.5.3
+# NKDR 0.1.1: download from SpaceDock, extract into North_Kerbin_Dynamic_Renewed-0.1.1/
+```
 
 ## Releases and version history
 
