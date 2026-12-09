@@ -42,7 +42,9 @@ generates `VABOrganizerSubcategories.cfg`. `UI/BDAEditorCategory.cs` only adds t
 
 `FX/VolumetricExplosionFXBridge.cs` hides BDArmory's explosion renderers and lights when Volumetric
 Explosion FX is installed and replacing visuals (read from its settings), keeping sound, damage and
-the pooled explosion objects it watches.
+the pooled explosion objects it watches. It hides nothing while VFX Reconfigured (0.12+) leaves explosions to
+Ishiaki's Volumetric Explosions (`VFXReconfigured.Compat.VolumetricExplosions`, read by reflection), which hides and
+draws BDArmory's explosions itself.
 
 ## Inputs (not in the repository)
 

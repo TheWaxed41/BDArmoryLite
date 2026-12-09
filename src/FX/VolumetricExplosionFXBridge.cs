@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Reflection;
 using UnityEngine;
 
 using BDArmory.Settings;
@@ -21,6 +22,10 @@ namespace BDArmory.FX
         static float lastCheck = -1;
         static bool vefxEnabled = true, vefxExplosions = true, vefxReplaceStock = true;
         static float vefxFxDistance = 10000f;
+        // VFX Reconfigured 0.12+: VFXReconfigured.Compat.VolumetricExplosions, true while it leaves explosions to Ishiaki's
+        // Volumetric Explosions (which hides and draws BDArmory's explosions itself, as its own settings say): BDArmory's
+        // visuals are then not ours to hide.
+        static PropertyInfo vfxrHandsOver;
 
         public static bool Installed
         {
@@ -35,6 +40,8 @@ namespace BDArmory.FX
                         if (assembly.name == "VolumetricFXReconfigured")
                         {
                             installed = true;
+                            try { vfxrHandsOver = assembly.assembly.GetType("VFXReconfigured.Compat")?.GetProperty("VolumetricExplosions", BindingFlags.Public | BindingFlags.Static); }
+                            catch (Exception) { vfxrHandsOver = null; }
                             pluginSettingsPath = Path.Combine(KSPUtil.ApplicationRootPath, "GameData", "VolumetricFXReconfigured", "PluginData", "Explosions", "settings.cfg");
                             break;
                         }
@@ -57,7 +64,18 @@ namespace BDArmory.FX
         }
 
         /// <summary>VEFX is installed and set to replace explosion visuals (and the player hasn't asked to keep BDArmory's).</summary>
-        static bool VisualsReplaced => Installed && BDArmorySettings.VEFX_HIDE_BDA_EXPLOSIONS && vefxEnabled && vefxExplosions && vefxReplaceStock;
+        static bool VisualsReplaced => Installed && BDArmorySettings.VEFX_HIDE_BDA_EXPLOSIONS && vefxEnabled && vefxExplosions && vefxReplaceStock && !HandedToVolumetricExplosions;
+
+        /// <summary>VFX Reconfigured leaves explosions to Volumetric Explosions (which hides BDArmory's visuals itself where it draws them).</summary>
+        static bool HandedToVolumetricExplosions
+        {
+            get
+            {
+                if (vfxrHandsOver == null) return false;
+                try { return vfxrHandsOver.GetValue(null) is bool b && b; }
+                catch (Exception) { vfxrHandsOver = null; return false; }
+            }
+        }
 
         /// <summary>Should BDArmory hide its own visuals for an explosion at this position?</summary>
         /// <param name="nuclear">A nuclear explosion: Volumetric Explosion FX / FX Reconfigured draw those out to 60 km (at least
