@@ -5,24 +5,33 @@ Asset paths are rewritten from BDArmory/..., NKDR/... and BDArmoryExtended/... t
 and BDArmoryLite/BDArmoryExtended/....
 Every weapon part is also given an editor subcategory (see tools/categorize.py) for VAB Organizer.
 
-Usage: python3 -I tools/package.py [NKDR gameData folder] [BDArmory 1.13.1 Distribution/GameData folder] [BDArmory-Extended folder]
+Usage:
+    python3 -I tools/package.py            GameData/BDArmoryLite + Extras/Ships + release/BDArmoryLite-<version>.zip
+    python3 -I tools/package.py --deploy   ...and copy it into the KSP install from config.local.json ("kspRoot")
+    python3 -I tools/package.py --deploy-only   install the package already built, without rebuilding it
+
+The upstream inputs (BDArmory-1.13.1, North_Kerbin_Dynamic_Renewed-0.1.1, BDArmory-Extended-1.5.3) are read from the
+folder holding this repository, or from config.local.json "inputsDir".
 
 Everything under GameData/BDArmoryLite is regenerated from scratch on each run, except for
 files listed in OVERLAY (hand-written files in tools/overlay/ that are copied over the top).
 """
-import os, re, shutil, sys
+import argparse, os, re, shutil, sys, tempfile, zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import categorize
+import localconfig
 import recolor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(ROOT), 'North_Kerbin_Dynamic_Renewed-0.1.1', 'gameData')
-BDA_SRC = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(ROOT), 'BDArmory-1.13.1', 'BDArmory', 'Distribution', 'GameData')
+INPUTS = os.path.expanduser(localconfig.load(required=False).get('inputsDir') or os.path.dirname(ROOT))
+SRC = os.path.join(INPUTS, 'North_Kerbin_Dynamic_Renewed-0.1.1', 'gameData')
+BDA_SRC = os.path.join(INPUTS, 'BDArmory-1.13.1', 'BDArmory', 'Distribution', 'GameData')
 BDA = os.path.join(BDA_SRC, 'BDArmory')
 NKDR = os.path.join(SRC, 'NKDR')
-BDAX_SRC = sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(ROOT), 'BDArmory-Extended-1.5.3')
+BDAX_SRC = os.path.join(INPUTS, 'BDArmory-Extended-1.5.3')
 BDAX = os.path.join(BDAX_SRC, 'BDArmoryExtended')
+NAME = 'BDArmoryLite'
 BDAX_DIRS = ['Parts', 'Defs', 'Localization', 'Patches']
 BDAX_EXCLUDE = [
     'Patches/VABOrganiser.cfg',  # BDArmory Extended's own VAB Organizer groups; BDArmory Lite writes its own.
@@ -196,12 +205,71 @@ def write_vabo_subcategories(path):
     open(path, 'w', encoding='utf-8').write('\n'.join(out) + '\n')
 
 
+def version():
+    m = re.search(r'AssemblyInformationalVersion\("([^"]+)"\)', open(os.path.join(ROOT, 'src', 'Properties', 'AssemblyInfo.cs')).read())
+    return m.group(1) if m else '0.0.0'
+
+
+def make_zip(ver):
+    """release/BDArmoryLite-<version>.zip: BDArmoryLite/ (for GameData) and Ships/ (sample craft)."""
+    release = os.path.join(ROOT, 'release')
+    os.makedirs(release, exist_ok=True)
+    z = os.path.join(release, f'{NAME}-{ver}.zip')
+    if os.path.exists(z):
+        os.remove(z)
+    with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as zf:
+        for base, top in ((OUT_ROOT, NAME), (EXTRAS, 'Ships')):
+            for dirpath, dirs, files in os.walk(os.path.join(base, top)):
+                dirs.sort()
+                for f in sorted(files):
+                    full = os.path.join(dirpath, f)
+                    zf.write(full, os.path.relpath(full, base).replace(os.sep, '/'))
+    return z
+
+
+def deploy():
+    """Replace GameData/BDArmoryLite in the KSP install, keeping its PluginData (settings, GPS targets, blacklists)."""
+    ksp = localconfig.load(required=False).get('kspRoot')
+    if not ksp or not os.path.isdir(os.path.join(ksp, 'GameData')):
+        sys.exit('Set "kspRoot" in config.local.json to your KSP folder (the one containing GameData) to deploy.')
+    gamedata = os.path.join(ksp, 'GameData')
+    for other in ('BDArmory', 'NKDR', 'BDArmoryExtended'):
+        if os.path.isdir(os.path.join(gamedata, other)):
+            print(f'WARNING: GameData/{other} is installed: BDArmory Lite replaces it and can\'t run beside it. Remove it.')
+    target = os.path.join(gamedata, NAME)
+    keep = os.path.join(target, 'PluginData')
+    with tempfile.TemporaryDirectory() as tmp:
+        saved = os.path.join(tmp, 'PluginData')
+        kept = os.path.isdir(keep)
+        if kept:
+            shutil.copytree(keep, saved)
+        try:
+            if os.path.exists(target):
+                shutil.rmtree(target)
+            shutil.copytree(OUT, target)
+            if kept:
+                shutil.copytree(saved, keep, dirs_exist_ok=True)
+        except OSError as e:
+            sys.exit(f'Could not replace {target} ({e}). Is KSP running? Close it and deploy again.')
+    print(f'Deployed to {target}' + (' (settings kept)' if kept else ''))
+
+
 def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('--deploy', action='store_true', help='copy the package into the KSP install (config.local.json kspRoot)')
+    p.add_argument('--deploy-only', action='store_true', help='install the package already in GameData/ (no rebuild)')
+    a = p.parse_args()
+    if a.deploy_only:
+        if not os.path.isdir(OUT):
+            sys.exit('GameData/BDArmoryLite not found: package it first.')
+        deploy()
+        return
     for d in (BDA, NKDR, BDAX):
         if not os.path.isdir(d):
-            sys.exit(f'Source folder not found: {d}')
+            sys.exit(f'Upstream input not found: {d}\n(put BDArmory-1.13.1, North_Kerbin_Dynamic_Renewed-0.1.1 and '
+                     f'BDArmory-Extended-1.5.3 next to the repository, or set "inputsDir" in config.local.json)')
     if not os.path.isfile(DLL):
-        sys.exit(f'{DLL} not found: run ./build.sh first')
+        sys.exit(f'{DLL} not found: run tools/build.py first')
     shutil.rmtree(OUT_ROOT, ignore_errors=True)
     shutil.rmtree(EXTRAS, ignore_errors=True)
     os.makedirs(OUT)
@@ -279,6 +347,10 @@ def main():
           f'removed {stats["modules"]} dead MODULE nodes and {stats["patches"]} self-sealing-tank patches; '
           f'recoloured {recoloured} HUD textures orange.')
     print('Editor subcategories: ' + ', '.join(f'{k} {categorized.get(k, 0)}' for k, _ in categorize.SUBCATEGORIES))
+    z = make_zip(version())
+    print(f'Packaged {NAME} {version()}: {os.path.relpath(z, ROOT)} ({os.path.getsize(z) / 1e6:.1f} MB)')
+    if a.deploy:
+        deploy()
 
 
 if __name__ == '__main__':

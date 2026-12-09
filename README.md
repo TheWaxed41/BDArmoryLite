@@ -8,8 +8,11 @@ Player-facing documentation is in `tools/overlay/BDArmoryLite/README.md` (it shi
 | Path | What |
 |---|---|
 | `src/` | C# source (from BDArmory Continued 1.13.1, tag `v1.13.1.0`, trimmed and modified; 1.x was based on 1.6.11) |
-| `build.sh` | Builds `build/BDArmory.dll` |
-| `tools/package.py` | Assembles `GameData/BDArmoryLite` (NKDR in `BDArmoryLite/NKDR`) from BDArmory 1.13.1's `Distribution/GameData`, the NKDR download and the DLL |
+| `tools/make.py` | Builds everything: plugin, package, validator, release zip (`--deploy` also installs it into KSP) |
+| `tools/build.py` | Builds `build/BDArmory.dll` (`dotnet build` of `src/BDArmory.csproj`) |
+| `tools/package.py` | Assembles `GameData/BDArmoryLite` (NKDR in `BDArmoryLite/NKDR`) from BDArmory 1.13.1's `Distribution/GameData`, the NKDR download and the DLL, plus `Extras/Ships`, and zips both into `release/BDArmoryLite-<version>.zip`; `--deploy` installs it (keeping `PluginData/`) |
+| `tools/release.py` | Publishes the GitHub Release for the tagged version (asks first) |
+| `tools/localconfig.py`, `config.example.json` | Local paths: copy `config.example.json` to `config.local.json` (not committed) |
 | `tools/validate.py` | Static checks on the package (asset paths, part modules, bullets, ammo, models); `tools/clrmeta.py` reads the DLLs' module types for it |
 | `tools/overlay/` | Hand-written files copied over the package (README) |
 | `tools/rep.py`, `tools/cutblock.py`, `tools/errs.sh`, `tools/merge_upstream.py`, `tools/resolve.py`, `tools/conflicts.py`, `tools/hunkdiff.py` | Editing/build helpers used during the port |
@@ -23,11 +26,15 @@ Requires the .NET SDK (8+; built with 10.0) and KSP's `KSP_Data/Managed` folder.
 are used: the project compiles against KSP's own mscorlib and Unity assemblies.
 
 ```bash
-./build.sh                                   # uses ../Managed-20261117T003226Z-1-001/Managed
-KSPManaged=/path/to/KSP_Data/Managed ./build.sh
-python3 -I tools/package.py                  # needs ../North_Kerbin_Dynamic_Renewed-0.1.1/gameData and ../BDArmory-1.13.1
-python3 -I tools/validate.py
+python3 tools/make.py              # build, package, validate, zip (Windows: py tools\make.py)
+python3 tools/make.py --deploy     # ...and install into the KSP folder in config.local.json
+python3 tools/build.py             # just the DLL
 ```
+
+`config.local.json` (copy `config.example.json`): `kspRoot`, the KSP folder (its `KSP_x64_Data/Managed` is compiled
+against, and `--deploy` installs into its `GameData`); `inputsDir`, the folder holding the upstream inputs (below;
+empty: the folder holding the repository). Without `kspRoot` the build uses `KSP_ROOT`, `KSPManaged` (the Managed
+folder itself) or the csproj's default, `../Managed-20261117T003226Z-1-001/Managed`.
 
 The assembly is still named `BDArmory` and keeps BDArmory's namespaces, module names and config
 fields, so NKDR-style part configs, other mods' `:NEEDS[BDArmory]` patches and Volumetric Explosion
@@ -48,7 +55,7 @@ draws BDArmory's explosions itself.
 
 ## Inputs (not in the repository)
 
-`tools/package.py` expects these next to the repository folder:
+`tools/package.py` expects these next to the repository folder (or in `inputsDir`):
 
 | Folder | Source |
 |---|---|
@@ -59,16 +66,17 @@ draws BDArmory's explosions itself.
 ## Releases and version history
 
 Each version is tagged (`v1.1.0`, ..., `v2.0.0`). The packaged mod (`GameData/BDArmoryLite` plus the
-sample craft) is not tracked: it's built with `package.py` and published as
+sample craft) is not tracked: it's built with `make.py` and published as
 `BDArmoryLite-<version>.zip` on the GitHub Release for that tag. Up to and including `v2.0.0`, the
 commits also contain the packaged `GameData` (left in the history).
 
-To make a release zip:
+To publish a release, tag the version (`vX.Y.Z`, pushed), then:
 
 ```bash
-./build.sh && python3 -I tools/package.py && python3 -I tools/validate.py
-(cd GameData && zip -qr ../release/BDArmoryLite-X.Y.Z.zip BDArmoryLite) && (cd Extras && zip -qr ../release/BDArmoryLite-X.Y.Z.zip Ships)
+python3 tools/release.py           # checks the tag, builds, shows the "New in X.Y.Z" notes, asks, publishes
 ```
+
+`release.py --no-build` publishes the zip already in `release/`; `--draft` makes a draft.
 
 ## Main changes from upstream
 
