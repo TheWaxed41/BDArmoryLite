@@ -1,4 +1,4 @@
-# BDArmory Lite 2.4.1
+# BDArmory Lite 2.5.0
 
 A streamlined BDArmory for KSP 1.12.x: guns, missiles, bombs, radar, targeting, countermeasures,
 armour plates and the weapon manager, with the North Kerbin Dynamics Renewed (NKDR) weapons
@@ -25,6 +25,20 @@ don't draw on top of each other (sound and damage are unchanged). This follows V
 Explosion FX's settings: turn its explosions or "replace stock visuals" off, or watch a blast from
 beyond its effect distance, and BDArmory's visuals come back. There is also a toggle under
 Settings > Gameplay.
+
+## New in 2.5.0
+
+- **Armour levels.** Every part now has an armour level from 1 (unarmoured, the default) to 5, set in its part menu in
+  the editor, or for the whole craft at once in Settings > Armour (open settings from the toolbar button in the
+  editor). Each level above 1 adds 25% of the part's dry mass and multiplies its hit points by the level (level 5:
+  twice the mass, five times the hit points). Armour plates take levels too: theirs wear away that many times slower.
+- **Penetration levels.** Every weapon has a penetration level from 2 to 5, shown in its part info. A weapon can't
+  damage a part whose armour level is higher: no damage at all, from direct hits or blasts, and bullets and rockets
+  stop on it. Roughly: 2 for machine guns, 20 mm cannon and EMP weapons; 3 for 23-40 mm autocannon, rockets and most
+  air-to-air missiles; 4 for 57-110 mm guns, anti-tank missiles and mid-sized bombs; 5 for 120 mm guns and up, big
+  warheads, cruise missiles and nukes. Other mods' weapons get a level worked out the same way. Fires, ammunition
+  cook-offs and crashes still damage everything.
+- Building against a KSP install whose game assemblies need netstandard.dll (KSP Retooled) works.
 
 ## New in 2.4.1
 
@@ -140,9 +154,9 @@ Armor. BDArmory's own sub-tab bar has been removed.
 **One toolbar button.** In flight it opens the weapon manager; in the editor it opens settings.
 Team Icons and Radar Cross-Section Analysis now open from the settings window.
 
-**Hit points.** No armour or hull options on parts. Every part gets the hit points it would have
-with a steel hull (x1.75) but keeps its normal mass, cost, heat and crash tolerance. Armour
-plates are mild steel; their only option is thickness. Hit points appear in a part's menu only
+**Hit points and armour.** No hull options on parts. Every part gets the hit points it would have
+with a steel hull (x1.75) but keeps its normal cost, heat and crash tolerance. Its only armour option is
+its armour level (see New in 2.5.0). Armour plates are mild steel, with a thickness and an armour level. Hit points appear in a part's menu only
 in flight, once it has been damaged.
 
 ## Arming and detonation

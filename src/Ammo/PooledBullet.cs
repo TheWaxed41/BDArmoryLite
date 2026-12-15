@@ -98,6 +98,9 @@ namespace BDArmory.Bullets
         public Vessel sourceVessel;
         public string sourceVesselName;
         public Part sourceWeapon;
+        int penLevel = -1;
+        /// <summary>BDArmory Lite: the firing weapon's penetration level (0 if unknown: blocks nothing), looked up once per shot.</summary>
+        public int PenetrationLevel => penLevel >= 0 ? penLevel : (penLevel = BDArmory.Armor.Penetration.LevelOf(sourceWeapon));
         public string team;
         public Color lightColor = GUIUtils.ParseColor255("255, 235, 145, 255");
         public Color projectileColor;
@@ -368,6 +371,7 @@ namespace BDArmory.Bullets
 
             //leftPenetration = 1;
             penTicker = 0;
+            penLevel = -1;
             wasInitiated = true;
             frameDelayedRoutine = StartCoroutine(FrameDelayedRoutine());
 
@@ -392,6 +396,7 @@ namespace BDArmory.Bullets
             PooledBulletManager.RemoveBullet(this);
             sourceVessel = null;
             sourceWeapon = null;
+            penLevel = -1;
             CurrentPart = null;
             previousWasReverseHit = false;
             sabot = false;
@@ -460,6 +465,7 @@ namespace BDArmory.Bullets
         /// </summary>
         public void PreCollisions()
         {
+            using var _penScope = BDArmory.Armor.Penetration.Scope(PenetrationLevel); // BDArmory Lite: this weapon's penetration level
             //floating origin and velocity offloading corrections
             if (BDKrakensbane.IsActive)
             {
@@ -508,10 +514,12 @@ namespace BDArmory.Bullets
         }
         public void DoCollisions()
         {
+            using var _penScope = BDArmory.Armor.Penetration.Scope(PenetrationLevel); // BDArmory Lite: this weapon's penetration level
             CheckBulletCollisions(TimeWarp.fixedDeltaTime);
         }
         public void PostCollisions()
         {
+            using var _penScope = BDArmory.Armor.Penetration.Scope(PenetrationLevel); // BDArmory Lite: this weapon's penetration level
             if (!hasRicocheted) MoveBullet(TimeWarp.fixedDeltaTime); // Ricochets perform movement internally.
 
             if (BDArmorySettings.BULLET_WATER_DRAG)
@@ -919,6 +927,7 @@ namespace BDArmory.Bullets
         /// <returns>true if the bullet hits and dies, false otherwise.</returns>
         bool BulletHitAnalysis(BulletHit bulletHit, float period)
         {
+            using var _penScope = BDArmory.Armor.Penetration.Scope(PenetrationLevel); // BDArmory Lite: this weapon's penetration level
             if (!hasPenetrated || hasRicocheted || hasDetonated)
             {
                 return true;
@@ -1489,6 +1498,8 @@ namespace BDArmory.Bullets
             {
                 Debug.LogWarning("[BDArmory.PooledBullet].ArmorVars not found; hitPart null!");
             }
+            // BDArmory Lite: armour above this weapon's penetration level stops the round outright (no damage: PartExtensions).
+            if (hitPart != null && !BDArmory.Armor.Penetration.Penetrates(PenetrationLevel, hitPart)) penetrationFactor = 0;
             //determine what happens to bullet
             //pen < 1: bullet stopped by armor
             //pen > 1 && <2: bullet makes it into part, but can't punch through other side
@@ -1792,6 +1803,7 @@ namespace BDArmory.Bullets
             if (!hasDetonated)
             {
                 if (HEType != PooledBulletTypes.Slug)
+                    using (BDArmory.Armor.Penetration.Scope(PenetrationLevel)) // (a coroutine: scoped to this call only)
                     ExplosionFx.CreateExplosion(currentPosition, tntMass, explModelPath, explSoundPath, ExplosionSourceType.Bullet, caliber, null, sourceVesselName, null, null, HEType == PooledBulletTypes.Explosive ? default : currentVelocity, -1, false, bulletMass, -1, dmgMult > 0f ? dmgMult : 1f, HEType == PooledBulletTypes.Shaped ? ExplosionFx.WarheadTypes.ShapedCharge : ExplosionFx.WarheadTypes.Standard, CurrentPart, HEType == PooledBulletTypes.Shaped ? apBulletMod : 1f, ProjectileUtils.isReportingWeapon(sourceWeapon) ? (float)DistanceTraveled : -1, kineticDmgMult: bulletDmgMult);
                 if (nuclear)
                     NukeFX.CreateExplosion(currentPosition, ExplosionSourceType.Bullet, sourceVesselName, bullet.DisplayName, 0, tntMass * 200, tntMass, tntMass, EMP, blastSoundPath, flashModelPath, shockModelPath, blastModelPath, plumeModelPath, debrisModelPath, "", "", hitPart: CurrentPart);
@@ -2250,6 +2262,7 @@ namespace BDArmory.Bullets
 
         private bool ExplosiveDetonation(Part hitPart, RaycastHit hit, Ray ray, bool penetratingHit = false)
         {
+            using var _penScope = BDArmory.Armor.Penetration.Scope(PenetrationLevel); // BDArmory Lite: this weapon's penetration level
             ///////////////////////////////////////////////////////////////////////
             // High Explosive Detonation
             ///////////////////////////////////////////////////////////////////////

@@ -533,6 +533,7 @@ namespace BDArmory.FX
         }
         public static void AttachFire(Vector3 hit, Part hitPart, float caliber, string sourcevessel, float burntime = -1, int ignitedLeaks = 1, bool surfaceFire = false)
         {
+            if (BDArmory.Armor.Penetration.Blocks(hitPart)) return; // BDArmory Lite: armour above the weapon's penetration level.
             if (BDArmorySettings.BATTLEDAMAGE && BDArmorySettings.BD_FIRES_ENABLED && hitPart.Modules.GetModule<HitpointTracker>().Hitpoints > 0)
             {
                 if (FireFXPool == null)

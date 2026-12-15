@@ -25,6 +25,9 @@ namespace BDArmory.Bullets
         public Transform spawnTransform;
         public Vessel sourceVessel;
         public Part sourceWeapon;
+        int penLevel = -1;
+        /// <summary>BDArmory Lite: the firing weapon's penetration level (0 if unknown: blocks nothing), looked up once per shot.</summary>
+        public int PenetrationLevel => penLevel >= 0 ? penLevel : (penLevel = BDArmory.Armor.Penetration.LevelOf(sourceWeapon));
         public string sourceVesselName;
         public string team;
         public string rocketName;
@@ -121,6 +124,7 @@ namespace BDArmory.Bullets
 
         void OnEnable()
         {
+            penLevel = -1;
             BDArmorySetup.numberOfParticleEmitters++;
             currentPosition = transform.position; // In case something sets transform.position instead of currentPosition.
             ApplyKrakensbane(true); // Preemptively undo the krakensbane for the initial frame so that it can be applied in the BetterLateThanNever timing phase.
@@ -560,6 +564,7 @@ namespace BDArmory.Bullets
         /// <returns>true if the rocket detonates, false otherwise</returns>
         bool HitAnalysis(RaycastHit hit)
         {
+            using var _penScope = BDArmory.Armor.Penetration.Scope(PenetrationLevel); // BDArmory Lite: this weapon's penetration level
             if (!hasPenetrated || hasDetonated) return true;
 
             Part hitPart;
@@ -733,6 +738,8 @@ namespace BDArmory.Bullets
             {
                 Debug.Log("[BDArmory.PooledRocket]: ArmorVars not found; hitPart null");
             }
+            // BDArmory Lite: armour above this weapon's penetration level stops the rocket (no damage: PartExtensions).
+            if (hitPart != null && !BDArmory.Armor.Penetration.Penetrates(PenetrationLevel, hitPart)) { penetrationFactor = 0; penetration = 0; }
             if (penetration > thickness)
             {
                 currentVelocity *= BDAMath.Sqrt(thickness / penetration);
@@ -901,6 +908,7 @@ namespace BDArmory.Bullets
 
         void Detonate(Vector3 pos, bool missed, Part hitPart = null, bool airDetonation = false)
         {
+            using var _penScope = BDArmory.Armor.Penetration.Scope(PenetrationLevel); // BDArmory Lite: this weapon's penetration level
             hasDetonated = true;
             if (!missed)
             {

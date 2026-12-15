@@ -22,7 +22,8 @@ namespace BDArmory.GameModes
     class BattleDamageHandler
     {
         public static void CheckDamageFX(Part part, float caliber, float penetrationFactor, bool explosivedamage, bool incendiary, string attacker, RaycastHit hitLoc, bool firsthit = true, bool cockpitPen = false, Vector3 colliderLocalHitPoint = default)
-        {      
+        {
+            if (BDArmory.Armor.Penetration.Blocks(part)) return; // BDArmory Lite: armour above the weapon's penetration level.      
             if (!BDArmorySettings.BATTLEDAMAGE || BDArmorySettings.PAINTBALL_MODE) return;
 			if (penetrationFactor < BDArmorySettings.BD_DAMAGE_PENETRATION) return;
             penetrationFactor = Mathf.Clamp(penetrationFactor, 0.01f, 4f);

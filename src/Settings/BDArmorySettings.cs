@@ -13,6 +13,7 @@ namespace BDArmory.Settings
 
         #region Settings section toggles
         [BDAPersistentSettingsField] public static bool GAMEPLAY_SETTINGS_TOGGLE = false;
+        [BDAPersistentSettingsField] public static bool ARMOUR_SETTINGS_TOGGLE = true;              // BDArmory Lite 2.5.0: the editor's Armour section
         [BDAPersistentSettingsField] public static bool GRAPHICS_UI_SETTINGS_TOGGLE = false;
         [BDAPersistentSettingsField] public static bool SLIDER_SETTINGS_TOGGLE = false;
         [BDAPersistentSettingsField] public static bool RADAR_SETTINGS_TOGGLE = false;

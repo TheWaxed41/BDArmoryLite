@@ -14,6 +14,7 @@ namespace BDArmory.Extensions
     {
         public static void AddDamage(this Part p, float damage) //Fires, lasers, ammo detonations
         {
+            if (BDArmory.Armor.Penetration.Blocks(p)) return; // BDArmory Lite: armour above the weapon's penetration level.
             if (BDArmorySettings.PAINTBALL_MODE)
             {
                 var ti = p.vessel.gameObject.GetComponent<Targeting.TargetInfo>();
@@ -48,6 +49,7 @@ namespace BDArmory.Extensions
 
         public static void AddInstagibDamage(this Part p)
         {
+            if (BDArmory.Armor.Penetration.Blocks(p)) return; // BDArmory Lite: armour above the weapon's penetration level.
             if (p.GetComponent<KerbalEVA>() != null)
             {
                 p.Destroy();
@@ -69,6 +71,7 @@ namespace BDArmory.Extensions
                                                ExplosionSourceType sourceType,
                                                float multiplier = 1) //bullet/rocket/missile explosive damage
         {
+            if (BDArmory.Armor.Penetration.Blocks(p)) return 0f; // BDArmory Lite: armour above the weapon's penetration level.
             if (BDArmorySettings.PAINTBALL_MODE)
             {
                 var ti = p.vessel.gameObject.GetComponent<Targeting.TargetInfo>();
@@ -159,6 +162,7 @@ namespace BDArmory.Extensions
                                                ExplosionSourceType sourceType,
                                                bool explosionProjectile = false) // "explosionProjectile" specifically is intended for fragments and projectiles that come from explosions
         {
+            if (BDArmory.Armor.Penetration.Blocks(p)) return 0f; // BDArmory Lite: armour above the weapon's penetration level.
             if (BDArmorySettings.PAINTBALL_MODE)
             {
                 var ti = p.vessel.gameObject.GetComponent<Targeting.TargetInfo>();
@@ -350,6 +354,7 @@ namespace BDArmory.Extensions
 
         public static void ReduceArmor(this Part p, double massToReduce)
         {
+            if (BDArmory.Armor.Penetration.Blocks(p)) return; // BDArmory Lite: armour above the weapon's penetration level.
             if (!p.HasArmor()) return;
             //massToReduce = Math.Max(0.10, Math.Round(massToReduce, 2));
             Dependencies.Get<DamageService>().ReduceArmor_svc(p, (float)massToReduce);

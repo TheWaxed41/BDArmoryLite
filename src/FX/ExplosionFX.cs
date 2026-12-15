@@ -110,6 +110,9 @@ namespace BDArmory.FX
         static List<ValueTuple<float, float, float>> LoSIntermediateParts = []; // Worker list for LoS checks to avoid reallocations.
         static HashSet<Part> _LoSIntermediateParts = []; // Hashset of unique parts in LoS.
 
+        /// <summary>BDArmory Lite: penetration level of the weapon that caused this explosion (0: none, blocks nothing).</summary>
+        public int PenetrationLevel;
+
         void Awake()
         {
             if (lineOfSightHits == null) { lineOfSightHits = new RaycastHit[100]; }
@@ -804,6 +807,7 @@ namespace BDArmory.FX
 
         private void ExecutePartBlastEvent(PartBlastHitEvent eventToExecute)
         {
+            using var _penScope = BDArmory.Armor.Penetration.Scope(PenetrationLevel); // BDArmory Lite
             if (eventToExecute.Part == null || eventToExecute.Part.Rigidbody == null || eventToExecute.Part.vessel == null || eventToExecute.Part.partInfo == null) { eventToExecute.Finished(); return; }
 
             Part part = eventToExecute.Part;
@@ -1321,6 +1325,7 @@ namespace BDArmory.FX
             eFx.Range = BlastPhysicsUtils.CalculateBlastRange(tntMassEquivalent);
             eFx.Position = position;
             eFx.Power = tntMassEquivalent;
+            eFx.PenetrationLevel = BDArmory.Armor.Penetration.Current; // BDArmory Lite: the level of the weapon that set it off (0: none)
             eFx.tntMassCubeRoot = Math.Pow(tntMassEquivalent, 1d / 3d);
             eFx.ExplosionSource = explosionSourceType;
             eFx.SourceVesselName = !string.IsNullOrEmpty(sourceVesselName) ? sourceVesselName : explosionSourceType == ExplosionSourceType.Missile ? (explosivePart != null && explosivePart.vessel != null ? explosivePart.vessel.GetName() : null) : null; // Use the sourceVesselName if specified, otherwise get the sourceVesselName from the missile if it is one.

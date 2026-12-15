@@ -18,7 +18,7 @@ namespace BDArmory.Damage
     public class HitpointTracker : BDAPartModule, IPartMassModifier, IPartCostModifier
     {
         #region KSP Fields
-        public float GetModuleMass(float baseMass, ModifierStagingSituation situation) => armorMass + HullMassAdjust;
+        public float GetModuleMass(float baseMass, ModifierStagingSituation situation) => armorMass + HullMassAdjust + levelMass;
 
         public ModifierChangeWhen GetModuleMassChangeWhen() => ModifierChangeWhen.FIXED;
         public float GetModuleCost(float baseCost, ModifierStagingSituation situation) => armorCost + HullCostAdjust;
@@ -27,6 +27,38 @@ namespace BDArmory.Damage
         [KSPField(isPersistant = true, guiActive = false, guiActiveEditor = false, guiName = "#LOC_BDArmory_Hitpoints"),//Hitpoints
         UI_ProgressBar(affectSymCounterparts = UI_Scene.None, controlEnabled = false, scene = UI_Scene.All, maxValue = 100000, minValue = 0, requireFullControl = false)]
         public float Hitpoints;
+
+        // BDArmory Lite 2.5.0: armour level 1 (unarmoured) to 5. Each level above 1 adds 25% of the part's base dry mass and
+        // multiplies its hit points by the level (a plate's integrity drops level times slower instead). Weapons whose
+        // penetration level is below it can't damage the part at all (Armor/Penetration.cs).
+        [KSPField(isPersistant = true, guiActive = false, guiActiveEditor = true, guiName = "Armour level"),
+        UI_FloatRange(minValue = 1, maxValue = 5, stepIncrement = 1, scene = UI_Scene.Editor, affectSymCounterparts = UI_Scene.Editor)]
+        public float armourLevel = 1;
+
+        /// <summary>The mass the armour level adds (tonnes); saved so the craft has its mass before this module starts.</summary>
+        [KSPField(isPersistant = true)]
+        public float levelMass = 0f;
+
+        public int ArmourLevel => Mathf.Clamp(Mathf.RoundToInt(armourLevel), 1, BDArmory.Armor.Penetration.MaxArmour);
+
+        void ArmourLevelChanged(BaseField field, object obj)
+        {
+            if (HighLogic.LoadedSceneIsEditor && EditorLogic.fetch != null && EditorLogic.fetch.ship != null)
+                GameEvents.onEditorShipModified.Fire(EditorLogic.fetch.ship); // HitpointManager re-checks mass and hit points.
+        }
+
+        /// <summary>Set every part of the craft being built to one armour level (the settings window's buttons).</summary>
+        public static void SetArmourLevel(ShipConstruct ship, int level)
+        {
+            if (ship == null) return;
+            level = Mathf.Clamp(level, 1, BDArmory.Armor.Penetration.MaxArmour);
+            foreach (var p in ship.Parts)
+            {
+                var hp = p != null ? p.FindModuleImplementing<HitpointTracker>() : null;
+                if (hp != null) hp.armourLevel = level;
+            }
+            GameEvents.onEditorShipModified.Fire(ship);
+        }
 
         [KSPField(isPersistant = true, guiActive = false, guiActiveEditor = true, guiName = "#LOC_BDArmory_ArmorThickness"),//Armor Thickness
         UI_FloatRange(minValue = 0f, maxValue = 200, stepIncrement = 1f, scene = UI_Scene.Editor)]
@@ -488,6 +520,7 @@ namespace BDArmory.Damage
             SetupPrefab();
             Armour = Armor;
             ApplyLiteFieldVisibility();
+            if (Fields[nameof(armourLevel)].uiControlEditor is UI_FloatRange levelControl) levelControl.onFieldChanged = ArmourLevelChanged;
             StartCoroutine(DelayedOnStart()); // Delay updating mass, armour, hull, HP and cost so mods like proc wings and tweakscale get the right values.
         }
 
@@ -723,7 +756,14 @@ namespace BDArmory.Damage
                 else ammoMass = 0;
             }
             part.UpdateMass(); // Make sure the mass modifiers are accounted for when updating partMass.
-            partMass = part.mass - armorMass - HullMassAdjust - safetyMass - missileMass - ammoMass;
+            partMass = part.mass - armorMass - HullMassAdjust - safetyMass - missileMass - ammoMass - levelMass;
+            // Armour level: 25% of the base dry mass per level above 1 (a plate's base includes its armour).
+            float newLevelMass = (ArmourLevel - 1) * 0.25f * Mathf.Max(0f, partMass + (ArmorPanel ? armorMass : 0f));
+            if (!BDAMath.Approximately(newLevelMass, levelMass, partMass))
+            {
+                levelMass = newLevelMass;
+                _updateMass = true; // Go round again: part.mass changes with it.
+            }
         }
 
         #region HeartBleed
@@ -787,6 +827,7 @@ namespace BDArmory.Damage
                 if (field != null) { field.guiActive = false; field.guiActiveEditor = false; }
             }
             Fields["Hitpoints"].guiActiveEditor = false;
+            Fields[nameof(armourLevel)].guiActiveEditor = !isAI && part.GetComponent<KerbalEVA>() == null;
             Fields["Armor"].guiActiveEditor = ArmorPanel || startsArmored;
             Fields["Armor"].guiActive = false;
             SetDamageFieldsVisible(false);
@@ -1103,6 +1144,7 @@ namespace BDArmory.Damage
             if (!_finished_setting_up && _armorConfigured && _hullConfigured) _hpConfigured = true;
             if (BDArmorySettings.HP_CLAMP >= 100)
                 hitpoints = Mathf.Min(hitpoints, BDArmorySettings.HP_CLAMP);
+            if (!ArmorPanel) hitpoints *= ArmourLevel; // A plate's "hit points" are its integrity (%): ReduceArmor scales instead.
             return hitpoints;
         }
 
@@ -1203,6 +1245,7 @@ namespace BDArmory.Damage
 
         public void ReduceArmor(float massToReduce) //incoming massToreduce should be cm3
         {
+            massToReduce /= ArmourLevel; // BDArmory Lite: higher armour levels wear away more slowly.
             if (BDArmorySettings.DEBUG_ARMOR)
             {
                 Debug.Log($"[HPTracker] armor mass: {armorMass * 1000}kg; mass to reduce: {(massToReduce * Math.Round((Density / 1000000), 3)) * BDArmorySettings.ARMOR_MASS_MOD}kg"); //g/m3
@@ -1698,6 +1741,7 @@ namespace BDArmory.Damage
             var oldMass = partMass;
             var oldArmorMass = armorMass;
             var oldHullMass = HullMassAdjust;
+            var oldLevelMass = levelMass;
             var oldTSMassMult = _tweakScaleMassMultiplier;
             float safetyMass = -1;
             float missileMass = -1;
@@ -1770,7 +1814,7 @@ namespace BDArmory.Damage
             CheckVariantShaders();
             CalculateDryCost(); // Modify event could have changed resources, etc., without modifying the mass, so recheck it.
             RefreshHitPoints();
-            bool modified = !Mathf.Approximately(oldMass, partMass) || !Mathf.Approximately(oldArmorMass, armorMass) || !Mathf.Approximately(oldHullMass, HullMassAdjust);
+            bool modified = !Mathf.Approximately(oldMass, partMass) || !Mathf.Approximately(oldArmorMass, armorMass) || !Mathf.Approximately(oldHullMass, HullMassAdjust) || !Mathf.Approximately(oldLevelMass, levelMass);
             if (BDArmorySettings.DEBUG_HP && modified)
                 Debug.Log($"[BDArmory.HitpointTracker]: {part.name} modified at {Time.time}: part.mass {part.mass}, partMass {oldMass}->{partMass}, armorMass {oldArmorMass}->{armorMass}, hullMassAdjust {oldHullMass}->{HullMassAdjust}, tweakScaleMassMultiplier {oldTSMassMult}->{_tweakScaleMassMultiplier}");
             return modified;

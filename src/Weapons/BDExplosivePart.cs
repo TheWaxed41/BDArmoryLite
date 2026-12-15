@@ -136,6 +136,7 @@ namespace BDArmory.Weapons
 
         public override void DetonateIfPossible()
         {
+            using var _penScope = BDArmory.Armor.Penetration.Scope(BDArmory.Armor.Penetration.LevelOf(part)); // BDArmory Lite
             if (!hasDetonated && Armed)
             {
                 hasDetonated = true;
@@ -163,6 +164,7 @@ namespace BDArmory.Weapons
 
         protected override void Detonate()
         {
+            using var _penScope = BDArmory.Armor.Penetration.Scope(BDArmory.Armor.Penetration.LevelOf(part)); // BDArmory Lite
             if (!hasDetonated && Armed)
             {
                 hasDetonated = true;

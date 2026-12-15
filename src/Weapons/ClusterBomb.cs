@@ -161,6 +161,7 @@ namespace BDArmory.Weapons
                     subScript.subExplModelPath = subExplModelPath;
                     subScript.subExplSoundPath = subExplSoundPath;
                     subScript.sourceVesselName = missileLauncher.SourceVessel.vesselName;
+                    subScript.penetrationLevel = BDArmory.Armor.Penetration.LevelOf(part);
                     sub.Current.AddComponent<KSPForceApplier>();
                 }
 
@@ -202,6 +203,7 @@ namespace BDArmory.Weapons
         public string subExplModelPath;
         public string subExplSoundPath;
         public string sourceVesselName;
+        public int penetrationLevel; // BDArmory Lite: the cluster bomb's
         Vector3 currPosition;
         Vector3 prevPosition;
 
@@ -220,6 +222,7 @@ namespace BDArmory.Weapons
 
         void OnCollisionEnter(Collision col)
         {
+            using var _penScope = BDArmory.Armor.Penetration.Scope(penetrationLevel); // BDArmory Lite
             ContactPoint contact = col.contacts[0];
             Vector3 pos = contact.point;
             ExplosionFx.CreateExplosion(pos, blastForce, subExplModelPath, subExplSoundPath, ExplosionSourceType.Missile, 0, null, sourceVesselName, null, null, default, -1, false, rb.mass * 1000, Hitpart: col.gameObject.GetComponentInParent<Part>());
@@ -280,6 +283,7 @@ namespace BDArmory.Weapons
 
         void Detonate(Vector3 pos, Part hitPart = null)
         {
+            using var _penScope = BDArmory.Armor.Penetration.Scope(penetrationLevel); // BDArmory Lite
             ExplosionFx.CreateExplosion(pos, blastForce, subExplModelPath, subExplSoundPath, ExplosionSourceType.Missile, 0, null, sourceVesselName, null, null, default, -1, false, rb.mass * 1000, Hitpart: hitPart, sourceVelocity: rb.velocity + BDKrakensbane.FrameVelocityV3f);
             Destroy(gameObject);
         }

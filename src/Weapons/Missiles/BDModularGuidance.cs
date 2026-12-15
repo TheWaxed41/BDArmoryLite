@@ -1806,6 +1806,7 @@ namespace BDArmory.Weapons.Missiles
 
         public override void Detonate()
         {
+            using var _penScope = BDArmory.Armor.Penetration.Scope(BDArmory.Armor.Penetration.LevelOf(part)); // BDArmory Lite
             if (HasExploded || !HasFired) return;
             if (SourceVessel == null) SourceVessel = vessel;
             if (BDArmorySettings.DEBUG_MISSILES) Debug.Log($"[BDArmory.BDModularGuidance]: Detonating missile {vessel.vesselName} ({SourceVessel})");

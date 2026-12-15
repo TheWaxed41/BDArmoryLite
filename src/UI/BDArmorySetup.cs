@@ -12,6 +12,7 @@ using UnityEngine;
 using KSP.Localization;
 using KSP.UI.Screens;
 
+using BDArmory.Damage;
 using BDArmory.Armor;
 using BDArmory.Bullets;
 using BDArmory.Competition;
@@ -2271,6 +2272,29 @@ namespace BDArmory.UI
             GUIUtils.UseMouseEventInRect(WindowRectSettings);
         }
 
+        /// <summary>BDArmory Lite 2.5.0: set every part of the craft being built to one armour level.</summary>
+        void ArmourPanel()
+        {
+            var ship = EditorLogic.fetch != null ? EditorLogic.fetch.ship : null;
+            int shown = 0;
+            bool mixed = false;
+            if (ship != null)
+                foreach (var p in ship.Parts)
+                {
+                    var hp = p != null ? p.FindModuleImplementing<HitpointTracker>() : null;
+                    if (hp == null) continue;
+                    if (shown == 0) shown = hp.ArmourLevel; else if (hp.ArmourLevel != shown) mixed = true;
+                }
+            GUILayout.Label(ship == null || shown == 0 ? "Set every part's armour level:" : mixed ? "Set every part's armour level (now mixed):" : $"Set every part's armour level (now {shown}):");
+            GUILayout.BeginHorizontal();
+            for (int level = 1; level <= BDArmory.Armor.Penetration.MaxArmour; level++)
+                if (GUILayout.Button(level.ToString(), !mixed && level == shown ? BDAStyle.ButtonOn : BDGuiSkin.button))
+                    HitpointTracker.SetArmourLevel(ship, level);
+            GUILayout.EndHorizontal();
+            GUILayout.Label("Each level above 1 adds 25% of a part's dry mass and multiplies its hit points by the level. A weapon can't damage parts whose armour level is above its penetration level. Change single parts in their part menu.", BDAStyle.DimLabel);
+            GUILayout.Space(4);
+        }
+
         void SettingsPanel()
         {
             settingsScroll = GUILayout.BeginScrollView(settingsScroll, false, true);
@@ -2320,6 +2344,9 @@ namespace BDArmory.UI
                     BDAEditorAnalysisWindow.Instance.ToggleWindow();
                 GUILayout.Space(4);
             }
+
+            if (HighLogic.LoadedSceneIsEditor && SettingsSection("Armour", ref BDArmorySettings.ARMOUR_SETTINGS_TOGGLE))
+                ArmourPanel();
 
             if (SettingsSection("Gameplay", ref BDArmorySettings.GAMEPLAY_SETTINGS_TOGGLE))
             {

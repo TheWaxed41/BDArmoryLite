@@ -4094,6 +4094,7 @@ namespace BDArmory.Weapons.Missiles
         /// </summary>
         public void Detonate(bool force)
         {
+            using var _penScope = BDArmory.Armor.Penetration.Scope(BDArmory.Armor.Penetration.LevelOf(part)); // BDArmory Lite
             if (HasExploded) return;
             if (!force && (FuseFailed || !HasFired)) return;
             if (!force && !IsArmed) // Destroyed or timed out inside the launch safety window: no warhead detonation.

@@ -2708,6 +2708,7 @@ namespace BDArmory.Weapons
         }
         private void LaserBeam(string vesselname)
         {
+            using var _penScope = BDArmory.Armor.Penetration.Scope(BDArmory.Armor.Penetration.LevelOf(part)); // BDArmory Lite
             if (BDArmorySetup.GameIsPaused)
             {
                 if (audioSource.isPlaying)
@@ -3075,6 +3076,7 @@ namespace BDArmory.Weapons
         //Conic AoE 'beam' for AoE beam weapons - tractor beams, microwave EMP, heatrays, etc.
         private void MicrowaveBeam(string vesselname)
         {
+            using var _penScope = BDArmory.Armor.Penetration.Scope(BDArmory.Armor.Penetration.LevelOf(part)); // BDArmory Lite
             if (BDArmorySetup.GameIsPaused)
             {
                 if (audioSource.isPlaying)
@@ -6281,6 +6283,7 @@ namespace BDArmory.Weapons
                     if (rocket.tntMass > 0)
                     {
                         rocket.hasDetonated = true;
+                        using (BDArmory.Armor.Penetration.Scope(rocket.PenetrationLevel)) // BDArmory Lite: the shot-down rocket's own level
                         ExplosionFx.CreateExplosion(rocket.transform.position, rocket.tntMass, rocket.explModelPath, rocket.explSoundPath, ExplosionSourceType.Rocket, rocket.caliber, null, rocket.sourceVesselName, null, null, default, -1, false, rocket.rocketMass * 1000, -1, 1, sourceVelocity: rocket.currentVelocity);
                     }
                     rocket.gameObject.SetActive(false);
@@ -6289,6 +6292,7 @@ namespace BDArmory.Weapons
                 if (tgtDestroyed)
                 {
                     shell.hasDetonated = true;
+                    using (BDArmory.Armor.Penetration.Scope(shell.PenetrationLevel)) // BDArmory Lite: the shot-down shell's own level
                     ExplosionFx.CreateExplosion(shell.transform.position, shell.tntMass, shell.explModelPath, shell.explSoundPath, ExplosionSourceType.Bullet, shell.caliber, null, shell.sourceVesselName, null, null, default, -1, false, shell.bulletMass, -1, 1, sourceVelocity: shell.currentVelocity);
                     shell.KillBullet();
                     tgtShell = null;

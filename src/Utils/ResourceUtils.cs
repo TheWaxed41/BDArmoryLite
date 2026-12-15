@@ -66,6 +66,7 @@ namespace BDArmory.Utils
 
         public static void StealResources(Part hitPart, Vessel sourceVessel, bool thiefWeapon = false)
         {
+            if (BDArmory.Armor.Penetration.Blocks(hitPart)) return; // BDArmory Lite: armour above the weapon's penetration level.
             // steal resources if enabled
             if (BDArmorySettings.RESOURCE_STEAL_ENABLED || thiefWeapon)
             {
