@@ -35,5 +35,7 @@
     <Reference Include="$(KSPManaged)/Assembly-CSharp-firstpass.dll" Private="false" />
     <Reference Include="$(KSPManaged)/KSPAssets.dll" Private="false" />
     <Reference Include="$(KSPManaged)/UnityEngine*.dll" Private="false" />
+    <!-- Installs whose game assemblies are built against .NET Standard 2.1 (KSP Retooled) ship its facade; stock has none. -->
+    <Reference Include="$(KSPManaged)/netstandard.dll" Private="false" Condition="Exists('$(KSPManaged)/netstandard.dll')" />
   </ItemGroup>
 </Project>
