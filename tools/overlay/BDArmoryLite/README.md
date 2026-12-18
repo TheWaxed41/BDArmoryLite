@@ -1,4 +1,4 @@
-# BDArmory Lite 2.5.0
+# BDArmory Lite 2.5.1
 
 A streamlined BDArmory for KSP 1.12.x: guns, missiles, bombs, radar, targeting, countermeasures,
 armour plates and the weapon manager, with the North Kerbin Dynamics Renewed (NKDR) weapons
@@ -25,6 +25,11 @@ don't draw on top of each other (sound and damage are unchanged). This follows V
 Explosion FX's settings: turn its explosions or "replace stock visuals" off, or watch a blast from
 beyond its effect distance, and BDArmory's visuals come back. There is also a toggle under
 Settings > Gameplay.
+
+## New in 2.5.1
+
+- With VFX Reconfigured 1.0 (now an addon to Volumetric Explosion FX) and Volumetric Explosion FX installed, BDArmory
+  follows Volumetric Explosion FX's own settings (whether it is on, its distance) to hide its explosion visuals.
 
 ## New in 2.5.0
 

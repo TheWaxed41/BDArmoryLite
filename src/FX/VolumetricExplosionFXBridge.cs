@@ -34,21 +34,27 @@ namespace BDArmory.FX
                 if (installed == null)
                 {
                     installed = false;
-                    // Volumetric Explosion FX, or Volumetric FX Reconfigured (which includes it; its settings are in PluginData/Explosions).
+                    // Volumetric Explosion FX, or VFX Reconfigured 0.x (which included it; its settings were in PluginData/Explosions).
+                    // VFX Reconfigured 1.0 is an addon to VEFX and draws no explosions of its own: with VEFX loaded, VEFX's own
+                    // settings file decides (VFXR 1.0's GameData folder has no PluginData/Explosions).
+                    bool vefx = false;
+                    foreach (var assembly in AssemblyLoader.loadedAssemblies)
+                        if (assembly.name == "VolumetricExplosionFX") { vefx = true; break; }
                     foreach (var assembly in AssemblyLoader.loadedAssemblies)
                     {
-                        if (assembly.name == "VolumetricFXReconfigured")
+                        if (assembly.name == "VolumetricExplosionFX")
+                        {
+                            installed = true;
+                            pluginSettingsPath = Path.Combine(KSPUtil.ApplicationRootPath, "GameData", "VolumetricExplosionFX", "PluginData", "settings.cfg");
+                            break;
+                        }
+                        if (assembly.name == "VolumetricFXReconfigured" && !vefx)
                         {
                             installed = true;
                             try { vfxrHandsOver = assembly.assembly.GetType("VFXReconfigured.Compat")?.GetProperty("VolumetricExplosions", BindingFlags.Public | BindingFlags.Static); }
                             catch (Exception) { vfxrHandsOver = null; }
                             pluginSettingsPath = Path.Combine(KSPUtil.ApplicationRootPath, "GameData", "VolumetricFXReconfigured", "PluginData", "Explosions", "settings.cfg");
                             break;
-                        }
-                        if (assembly.name == "VolumetricExplosionFX")
-                        {
-                            installed = true;
-                            pluginSettingsPath = Path.Combine(KSPUtil.ApplicationRootPath, "GameData", "VolumetricExplosionFX", "PluginData", "settings.cfg");
                         }
                     }
                     if (installed == true)
