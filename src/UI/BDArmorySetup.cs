@@ -713,7 +713,8 @@ namespace BDArmory.UI
                 if (BDInputUtils.GetKeyDown(BDInputSettingsFields.DEBUG_CLEAR_DEV_CONSOLE)) Debug.ClearDeveloperConsole();
 #endif
                 if (temporarilyShowMouse != (temporarilyShowMouse = BDInputUtils.GetKey(BDInputSettingsFields.TEMPORARILY_SHOW_MOUSE))) UpdateCursorState();
-                if (cursorOnGUI && !GUIUtils.CheckMouseIsOnGui()) UpdateCursorState();
+                // (both ways: the mouse coming onto a window shows the cursor again, as leaving one hides it)
+                if (cursorOnGUI != GUIUtils.CheckMouseIsOnGui()) UpdateCursorState();
             }
             else if (HighLogic.LoadedSceneIsEditor)
             {

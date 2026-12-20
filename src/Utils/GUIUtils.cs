@@ -409,6 +409,8 @@ namespace BDArmory.Utils
             Rect topGui = new Rect(0, 0, Screen.width, 65);
 
             if (MouseIsInRect(topGui, inverseMousePos)) return true;
+            // KSP's own windows and menus (part action windows, the toolbar and app launcher, staging...): uGUI
+            if (UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()) return true;
             if (BDArmorySetup.windowBDAToolBarEnabled && MouseIsInRect(BDArmorySetup.WindowRectToolbar, inverseMousePos))
                 return true;
             if (ModuleTargetingCamera.windowIsOpen && MouseIsInRect(BDArmorySetup.WindowRectTargetingCam, inverseMousePos))
@@ -442,6 +444,7 @@ namespace BDArmory.Utils
         {
             Vector3 p = new Vector3(Input.mousePosition.x, Screen.height - Input.mousePosition.y, 0);
             if (MouseIsInRect(new Rect(0, 0, Screen.width, 65), p)) return "top-of-screen strip (65px)";
+            if (UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()) return "a KSP window or menu (uGUI)";
             if (BDArmorySetup.windowBDAToolBarEnabled && MouseIsInRect(BDArmorySetup.WindowRectToolbar, p)) return $"weapon manager window {BDArmorySetup.WindowRectToolbar}";
             if (ModuleTargetingCamera.windowIsOpen && MouseIsInRect(BDArmorySetup.WindowRectTargetingCam, p)) return $"targeting camera window {BDArmorySetup.WindowRectTargetingCam}";
             var wm = BDArmorySetup.Instance != null ? BDArmorySetup.Instance.ActiveWeaponManager : null;
